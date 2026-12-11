@@ -1,0 +1,119 @@
+:root {
+  /* Warm cinema-room palette inspired by zeezhi.pages.dev */
+  --gallery-bg: #090807;
+  --cinema-bg: #050404;
+  --gallery-surface: #12110f;
+  --gallery-surface-elevated: #1a1816;
+  --gallery-modal: #141311;
+
+  --gallery-ink: #f2f0eb;
+  --gallery-ink-85: rgba(242, 240, 235, 0.85);
+  --gallery-ink-72: rgba(242, 240, 235, 0.72);
+  --gallery-muted: #8c8a85;
+  --gallery-muted-65: rgba(140, 138, 133, 0.65);
+
+  /* Warm vermilion-terracotta accent */
+  --gallery-accent: #d9462b;
+  --gallery-accent-soft: #ee7965;
+  --gallery-accent-deep: #a13425;
+
+  /* Crisp 1px architectural rules */
+  --gallery-rule: rgba(242, 240, 235, 0.11);
+  --gallery-rule-strong: rgba(242, 240, 235, 0.26);
+  --portrait-border: #383632;
+
+  /* Warm stone-paper closing contact surface */
+  --imprint-bg: #dbd6c6;
+  --imprint-seam: #282725;
+  --imprint-ink: #20201c;
+  --imprint-muted: #59574e;
+  --imprint-rule: #8f8a7d;
+  --imprint-hover: #902c1f;
+
+  --font-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Helvetica Neue', Arial, sans-serif;
+  --font-editorial: 'Darker Grotesque', 'Noto Sans SC', 'PingFang SC', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --gutter: clamp(24px, 3.6vw, 64px);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+  background-color: var(--gallery-bg);
+  color: var(--gallery-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  background-color: var(--gallery-bg);
+}
+
+::selection {
+  background-color: var(--gallery-accent);
+  color: var(--gallery-ink);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--gallery-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: #2e2c29;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gallery-accent);
+}
+
+/* 1700px PC architectural container */
+.container-1700 {
+  width: min(1700px, calc(100vw - var(--gutter) * 2));
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reveal-up {
+  animation: fadeUp 0.85s var(--ease-out-expo) both;
+}
+
+.reveal-delay-1 {
+  animation-delay: 0.08s;
+}
+
+.reveal-delay-2 {
+  animation-delay: 0.18s;
+}
+
+.reveal-delay-3 {
+  animation-delay: 0.28s;
+}
