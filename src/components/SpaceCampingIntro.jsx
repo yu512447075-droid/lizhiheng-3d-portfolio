@@ -88,7 +88,7 @@ export default function SpaceCampingIntro({ onEnter }) {
 
   const [exiting, setExiting] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [videoMuted, setVideoMuted] = useState(false);
+  const [videoMuted, setVideoMuted] = useState(true);
   const [needsGestureUnlock, setNeedsGestureUnlock] = useState(false);
 
   const onEnterRef = useRef(onEnter);
@@ -168,6 +168,17 @@ export default function SpaceCampingIntro({ onEnter }) {
       }
     };
 
+    ctx.onstatechange = syncRunningState;
+
+    // In Chromium, ctx.resume() without user activation stays pending instead of rejecting.
+    // Check after 160ms so the UI honestly reflects browser autoplay lock if still suspended.
+    const autoplayCheckTimer = setTimeout(() => {
+      if (!disposed && !exitingRef.current && ctx.state === 'suspended') {
+        setVideoMuted(true);
+        setNeedsGestureUnlock(true);
+      }
+    }, 160);
+
     fetch('/audio/intro-loop.wav')
       .then((res) => res.arrayBuffer())
       .then((buf) => ctx.decodeAudioData(buf))
@@ -183,10 +194,7 @@ export default function SpaceCampingIntro({ onEnter }) {
         sourceNodeRef.current = source;
 
         if (ctx.state === 'suspended') {
-          ctx
-            .resume()
-            .then(syncRunningState)
-            .catch(syncRunningState);
+          ctx.resume().then(syncRunningState).catch(syncRunningState);
         } else {
           syncRunningState();
         }
@@ -205,15 +213,23 @@ export default function SpaceCampingIntro({ onEnter }) {
         .then(syncRunningState)
         .catch(() => {});
       window.removeEventListener('pointerdown', unlockOnGesture, true);
+      window.removeEventListener('click', unlockOnGesture, true);
+      window.removeEventListener('touchend', unlockOnGesture, true);
       window.removeEventListener('keydown', unlockOnGesture, true);
     };
 
     window.addEventListener('pointerdown', unlockOnGesture, true);
+    window.addEventListener('click', unlockOnGesture, true);
+    window.addEventListener('touchend', unlockOnGesture, true);
     window.addEventListener('keydown', unlockOnGesture, true);
 
     return () => {
       disposed = true;
+      clearTimeout(autoplayCheckTimer);
+      ctx.onstatechange = null;
       window.removeEventListener('pointerdown', unlockOnGesture, true);
+      window.removeEventListener('click', unlockOnGesture, true);
+      window.removeEventListener('touchend', unlockOnGesture, true);
       window.removeEventListener('keydown', unlockOnGesture, true);
       try {
         if (sourceNodeRef.current) {
