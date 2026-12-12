@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Compass, Volume2, VolumeX } from 'lucide-react';
-import { PROFILE } from '../data/portfolioData';
+import { PROFILE, PROJECTS } from '../data/portfolioData';
 import StarfieldBackdrop from './StarfieldBackdrop';
 import './VideoCoverIntro.css';
 
@@ -90,6 +90,7 @@ export default function SpaceCampingIntro({ onEnter }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [videoMuted, setVideoMuted] = useState(true);
   const [needsGestureUnlock, setNeedsGestureUnlock] = useState(false);
+  const [videoFrameReady, setVideoFrameReady] = useState(false);
 
   const onEnterRef = useRef(onEnter);
   onEnterRef.current = onEnter;
@@ -246,14 +247,45 @@ export default function SpaceCampingIntro({ onEnter }) {
     };
   }, []);
 
+  // After the opening cover video is smoothly playing, gently warm the 13 sphere cover thumbnails
+  useEffect(() => {
+    if (!videoFrameReady) return undefined;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      PROJECTS.forEach((p, idx) => {
+        setTimeout(() => {
+          if (cancelled || !p.image) return;
+          const img = new Image();
+          img.decoding = 'async';
+          img.src = p.image;
+        }, idx * 140);
+      });
+    }, 800);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [videoFrameReady]);
+
   // Video decoding + transparent WebGL foreground compositing
   useEffect(() => {
     const video = videoRef.current;
     const canvas = canvasRef.current;
     if (!video || !canvas) return undefined;
 
+    let disposed = false;
     video.muted = true;
-    video.play().catch(() => {});
+    const ensurePlay = () => {
+      if (disposed || exitingRef.current) return;
+      if (video.paused) {
+        video.play().catch(() => {});
+      }
+    };
+    ensurePlay();
+    video.addEventListener('loadeddata', ensurePlay);
+    video.addEventListener('canplay', ensurePlay);
+    video.addEventListener('stalled', ensurePlay);
+    document.addEventListener('visibilitychange', ensurePlay);
 
     const gl = canvas.getContext('webgl', {
       alpha: true,
@@ -325,7 +357,6 @@ export default function SpaceCampingIntro({ onEnter }) {
       new Uint8Array([0, 0, 0, 255])
     );
 
-    let disposed = false;
     let maskReady = false;
     const maskImg = new Image();
     maskImg.crossOrigin = 'anonymous';
@@ -380,11 +411,10 @@ export default function SpaceCampingIntro({ onEnter }) {
     const renderFrame = () => {
       if (disposed) return;
 
-      if (video.readyState >= 2 && maskReady) {
+      if (video.readyState >= 2 && video.videoWidth > 0 && maskReady) {
         const vt = video.currentTime;
         if (!firstFrameDrawn || vt !== lastVideoTime) {
           lastVideoTime = vt;
-          firstFrameDrawn = true;
           gl.activeTexture(gl.TEXTURE0);
           gl.bindTexture(gl.TEXTURE_2D, videoTex);
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
@@ -395,6 +425,11 @@ export default function SpaceCampingIntro({ onEnter }) {
           gl.clearColor(0, 0, 0, 0);
           gl.clear(gl.COLOR_BUFFER_BIT);
           gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+          if (!firstFrameDrawn) {
+            firstFrameDrawn = true;
+            setVideoFrameReady(true);
+          }
         }
       }
 
@@ -407,6 +442,10 @@ export default function SpaceCampingIntro({ onEnter }) {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', syncSize);
       video.removeEventListener('loadedmetadata', syncSize);
+      video.removeEventListener('loadeddata', ensurePlay);
+      video.removeEventListener('canplay', ensurePlay);
+      video.removeEventListener('stalled', ensurePlay);
+      document.removeEventListener('visibilitychange', ensurePlay);
       if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
       video.pause();
       gl.deleteTexture(videoTex);
@@ -453,6 +492,14 @@ export default function SpaceCampingIntro({ onEnter }) {
         muted
         playsInline
         preload="auto"
+      />
+
+      {/* Instant 26KB transparent foreground cutout poster so astronaut & campfire appear immediately */}
+      <img
+        src="/images/intro-cover-fg.webp"
+        alt=""
+        aria-hidden="true"
+        className={`intro-cover-poster ${videoFrameReady ? 'is-hidden' : ''}`}
       />
 
       {/* Matte-composited foreground planetoid, campfire & astronaut over Outer Wilds stars */}

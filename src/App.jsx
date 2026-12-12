@@ -121,7 +121,7 @@ export default function App() {
         className={`main-stage stage-phase-${wipePhase}`}
         style={{ '--wipe-dir': wipeDir }}
       >
-        {view === 'home' && <HeroSection onOpenWork={handleOpenWork} />}
+        {!showDeskIntro && view === 'home' && <HeroSection onOpenWork={handleOpenWork} />}
 
         {view === 'works' && (
           <ProjectsSection

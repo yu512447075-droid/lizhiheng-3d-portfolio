@@ -45,6 +45,7 @@ function TopologyCompareSlider({ leftImage, leftLabel, rightImage, rightLabel })
 
 export default function WorkDetailView({ project, onBackWorks, onSelectWork }) {
   const [videoStarted, setVideoStarted] = useState(false);
+  const [videoBuffering, setVideoBuffering] = useState(false);
   const [viewer360Active, setViewer360Active] = useState(false);
   const [lightboxIdx, setLightboxIdx] = useState(-1);
   const videoRef = useRef(null);
@@ -60,6 +61,7 @@ export default function WorkDetailView({ project, onBackWorks, onSelectWork }) {
   // Reset player, 360 viewer & lightbox whenever switching between projects, and restore BGM on exit
   useEffect(() => {
     setVideoStarted(false);
+    setVideoBuffering(false);
     setViewer360Active(false);
     setLightboxIdx(-1);
     ambientAudio.resumeBgmAfterVideo();
@@ -86,6 +88,7 @@ export default function WorkDetailView({ project, onBackWorks, onSelectWork }) {
 
   const handleStartVideo = () => {
     ambientAudio.playCue('confirm');
+    setVideoBuffering(true);
     setVideoStarted(true);
     setTimeout(() => {
       if (videoRef.current) {
@@ -146,19 +149,34 @@ export default function WorkDetailView({ project, onBackWorks, onSelectWork }) {
 
           {project.video ? (
             videoStarted ? (
-              <video
-                ref={videoRef}
-                key={project.video}
-                className="detail-stage-video"
-                src={project.video}
-                poster={project.image}
-                controls
-                autoPlay
-                playsInline
-                onPlay={() => ambientAudio.pauseBgmForVideo()}
-                onPause={() => ambientAudio.resumeBgmAfterVideo()}
-                onEnded={() => ambientAudio.resumeBgmAfterVideo()}
-              />
+              <>
+                <video
+                  ref={videoRef}
+                  key={project.video}
+                  className="detail-stage-video"
+                  src={project.video}
+                  poster={project.image}
+                  controls
+                  autoPlay
+                  playsInline
+                  preload="auto"
+                  onWaiting={() => setVideoBuffering(true)}
+                  onCanPlay={() => setVideoBuffering(false)}
+                  onPlaying={() => {
+                    setVideoBuffering(false);
+                    ambientAudio.pauseBgmForVideo();
+                  }}
+                  onPlay={() => ambientAudio.pauseBgmForVideo()}
+                  onPause={() => ambientAudio.resumeBgmAfterVideo()}
+                  onEnded={() => ambientAudio.resumeBgmAfterVideo()}
+                />
+                {videoBuffering && (
+                  <div className="detail-video-buffering" role="status" aria-live="polite">
+                    <span className="detail-video-spinner" />
+                    <span>正在缓冲高清视频…</span>
+                  </div>
+                )}
+              </>
             ) : (
               <>
                 <img

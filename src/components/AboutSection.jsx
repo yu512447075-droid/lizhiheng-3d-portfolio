@@ -28,8 +28,9 @@ export default function AboutSection() {
           <div className="about-portrait-col">
             <div className="about-negative is-transparent-avatar">
               <img
-                src="/images/about-astronaut.png"
+                src="/images/about-astronaut.webp"
                 alt={`${PROFILE.name} — 3D 设计师`}
+                decoding="async"
               />
             </div>
           </div>

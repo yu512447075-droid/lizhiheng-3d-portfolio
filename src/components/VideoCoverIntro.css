@@ -30,14 +30,32 @@
 }
 
 .intro-cover-video-src {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 2px;
-  height: 2px;
-  opacity: 0.001;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.004;
   pointer-events: none;
   z-index: 0;
+}
+
+.intro-cover-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.32s ease;
+}
+
+.intro-cover-poster.is-hidden {
+  opacity: 0;
 }
 
 .intro-cover-canvas {
@@ -46,14 +64,14 @@
   width: 100%;
   height: 100%;
   display: block;
-  z-index: 2;
+  z-index: 3;
   pointer-events: none;
 }
 
 .intro-cover-vignette {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 4;
   pointer-events: none;
   background:
     radial-gradient(ellipse at 50% 50%, transparent 56%, rgba(4, 5, 10, 0.42) 100%),
